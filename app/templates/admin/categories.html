@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Categories{% endblock %}
+{% block content %}<h1 class="h3">Categories and validation rules</h1>
+<p class="text-muted">Separate keywords and field labels with commas.</p>
+{% for c in (categories|list) + [none] %}
+<form method="post" class="row g-2 mb-2">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if c %}<input type="hidden" name="category_id" value="{{ c.id }}">{% endif %}
+  <div class="col-md-3"><input class="form-control" name="name" value="{{ c.name if c else '' }}" placeholder="New category name" required></div>
+  <div class="col-md-3"><input class="form-control" name="keywords" value="{{ c.required_keywords if c else '' }}" placeholder="Required keywords"></div>
+  <div class="col-md-5"><input class="form-control" name="fields" value="{{ c.mandatory_fields if c else '' }}" placeholder="Mandatory fields"></div>
+  <div class="col-md-1"><button class="btn btn-{{ 'outline-primary' if c else 'success' }} w-100">{{ 'Save' if c else 'Add' }}</button></div>
+</form>
+{% endfor %}{% endblock %}

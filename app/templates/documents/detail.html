@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% from "macros.html" import badge %}{% block title %}{{ document.name }}{% endblock %}
+{% block content %}
+<h1 class="h4 text-break">#{{ document.id }} · {{ document.name }} {{ badge(document.validation_status) }}</h1>
+<div class="alert alert-secondary small">Results come from rule-based checks. They do not prove that a document is authentic.</div>
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card card-body mb-3"><h2 class="h6">File information</h2>
+      <dl class="row mb-0">
+        {% for label, value in [('Type', document.doc_type), ('Size', document.file_size|filesize), ('Pages', document.page_count or '-'), ('Category', document.category_name), ('Owner', document.owner), ('Uploaded', document.uploaded_at), ('Location', document.stored_path), ('Note', document.extraction_note or '-')] %}
+        <dt class="col-4">{{ label }}</dt><dd class="col-8 text-break">{{ value }}</dd>
+        {% endfor %}
+      </dl></div>
+    <div class="card card-body"><h2 class="h6">Rename or change category</h2>
+      <form method="post" action="{{ url_for('documents.update', document_id=document.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input class="form-control mb-2" name="name" value="{{ document.name }}" aria-label="Name" required>
+        <select class="form-select mb-2" name="category_id" aria-label="Category">{% for c in categories %}<option value="{{ c.id }}" {% if c.id == document.category_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+        <button class="btn btn-primary btn-sm">Save</button>
+      </form></div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card card-body mb-3"><h2 class="h6">Validation results</h2>
+      <table class="table table-sm"><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody>
+      {% for r in results %}<tr><td>{{ r.check_name }}</td><td><span class="badge text-bg-{{ 'success' if r.passed else 'danger' }}">{{ 'Pass' if r.passed else 'Fail' }}</span></td><td>{{ r.detail }}</td></tr>{% endfor %}
+      </tbody></table>
+      <p class="mb-0"><strong>Remarks:</strong> {{ document.remarks }}</p></div>
+    <div class="d-flex gap-2 mb-3">
+      <a class="btn btn-outline-primary" href="{{ url_for('documents.download', document_id=document.id) }}">Download</a>
+      <form method="post" action="{{ url_for('documents.validate', document_id=document.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-secondary">Re-validate</button></form>
+      <button class="btn btn-outline-danger ms-auto" data-bs-toggle="collapse" data-bs-target="#confirmDelete">Delete…</button>
+    </div>
+    <div class="collapse mb-3" id="confirmDelete"><div class="alert alert-danger">
+      <form method="post" action="{{ url_for('documents.delete', document_id=document.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      This permanently removes the file and its record. <button class="btn btn-danger btn-sm">Yes, delete</button></form></div></div>
+    <div class="card card-body"><h2 class="h6">Extracted text</h2>
+      <pre class="small mb-0" style="max-height:320px;overflow:auto;white-space:pre-wrap">{{ document.extracted_text or '(no text)' }}</pre></div>
+  </div>
+</div>
+{% endblock %}

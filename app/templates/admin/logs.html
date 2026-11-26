@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Activity{% endblock %}
+{% block content %}<h1 class="h3">Activity log <small class="text-muted fs-6">latest 100</small></h1>
+<table class="table table-sm bg-white"><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th></tr></thead><tbody>
+{% for a in logs %}<tr><td>{{ a.created_at }}</td><td>{{ a.username or '-' }}</td><td>{{ a.action }}</td><td class="text-break">{{ a.detail }}</td></tr>{% endfor %}
+</tbody></table>{% endblock %}

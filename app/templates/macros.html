@@ -1,0 +1,18 @@
+{% macro badge(status) -%}
+<span class="badge text-bg-{{ {'Valid':'success','Needs Attention':'warning','Invalid':'danger'}.get(status,'secondary') }}">{{ status }}</span>
+{%- endmacro %}
+
+{% macro document_table(documents, show_owner) %}
+<div class="table-responsive"><table class="table table-hover bg-white align-middle">
+  <thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Category</th>{% if show_owner %}<th>Owner</th>{% endif %}<th>Size</th><th>Uploaded</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for d in documents %}
+    <tr><td>{{ d.id }}</td><td><a href="{{ url_for('documents.detail', document_id=d.id) }}">{{ d.name }}</a></td>
+    <td>{{ d.doc_type }}</td><td>{{ d.category_name }}</td>{% if show_owner %}<td>{{ d.owner }}</td>{% endif %}
+    <td>{{ d.file_size|filesize }}</td><td>{{ d.uploaded_at[:16] }}</td><td>{{ badge(d.validation_status) }}</td></tr>
+  {% else %}
+    <tr><td colspan="8" class="text-muted text-center">No documents found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endmacro %}

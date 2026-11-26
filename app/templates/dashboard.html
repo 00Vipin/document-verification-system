@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "macros.html" import document_table %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">Dashboard</h1>
+  <a class="btn btn-outline-secondary" href="{{ url_for('dashboard.export') }}">Download CSV report</a></div>
+<div class="row g-3 mb-4">
+  {% for label, value, colour in [('Total documents', stats.total, 'primary'), ('Successfully validated', stats.valid, 'success'), ('Requiring attention', stats.attention, 'warning'), ('Uploaded in last 7 days', stats.last_7_days, 'info')] %}
+  <div class="col-6 col-lg-3"><div class="card border-{{ colour }}"><div class="card-body"><div class="text-muted">{{ label }}</div><div class="display-6">{{ value }}</div></div></div></div>
+  {% endfor %}
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-lg-5"><div class="card card-body h-100"><h2 class="h6">Category distribution</h2><div style="height:260px"><canvas id="categoryChart"></canvas></div></div></div>
+  <div class="col-lg-7"><div class="card card-body h-100"><h2 class="h6">Monthly uploads</h2><div style="height:260px"><canvas id="monthChart"></canvas></div></div></div>
+</div>
+<h2 class="h5">Recently uploaded</h2>
+{{ document_table(recent, g.user.role == 'admin') }}
+<script type="application/json" id="stats">{{ stats|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+{% endblock %}

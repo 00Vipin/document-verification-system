@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% from "macros.html" import document_table %}{% block title %}Documents{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Documents <small class="text-muted fs-6">{{ total }} found</small></h1>
+<form class="row g-2 card card-body flex-row mb-3 mx-0">
+  <div class="col-md-3"><label class="form-label small">Name</label><input class="form-control" name="name" value="{{ request.args.name }}"></div>
+  <div class="col-md-1"><label class="form-label small">ID</label><input class="form-control" name="document_id" value="{{ request.args.document_id }}"></div>
+  <div class="col-md-2"><label class="form-label small">Category</label><select class="form-select" name="category_id"><option value="">All</option>
+    {% for c in categories %}<option value="{{ c.id }}" {% if request.args.category_id == c.id|string %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><label class="form-label small">Status</label><select class="form-select" name="status"><option value="">All</option>
+    {% for s in statuses %}<option {% if request.args.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><label class="form-label small">From date</label><input type="date" class="form-control" name="date_from" value="{{ request.args.date_from }}"></div>
+  <div class="col-md-2"><label class="form-label small">To date</label><input type="date" class="form-control" name="date_to" value="{{ request.args.date_to }}"></div>
+  <div class="col-12"><button class="btn btn-primary">Search</button> <a class="btn btn-link" href="{{ url_for('documents.index') }}">Clear</a></div>
+</form>
+{{ document_table(documents, g.user.role == 'admin') }}
+{% if pages > 1 %}
+<nav><ul class="pagination">
+  <li class="page-item {% if page <= 1 %}disabled{% endif %}"><a class="page-link" href="{{ url_for('documents.index', page=page-1, **query) }}">Previous</a></li>
+  <li class="page-item disabled"><span class="page-link">Page {{ page }} of {{ pages }}</span></li>
+  <li class="page-item {% if page >= pages %}disabled{% endif %}"><a class="page-link" href="{{ url_for('documents.index', page=page+1, **query) }}">Next</a></li>
+</ul></nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Users{% endblock %}
+{% block content %}<h1 class="h3">Users</h1>
+<table class="table bg-white"><thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Documents</th><th>Status</th><th></th></tr></thead><tbody>
+{% for u in users %}<tr><td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ u.document_count }}</td><td>{{ 'Active' if u.is_active else 'Disabled' }}</td>
+<td>{% if u.id != g.user.id %}<form method="post" action="{{ url_for('admin.toggle_user', user_id=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-secondary">{{ 'Disable' if u.is_active else 'Enable' }}</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table>{% endblock %}
