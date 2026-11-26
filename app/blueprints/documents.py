@@ -3,13 +3,13 @@ import logging
 import math
 import re
 
-from flask import (Blueprint, current_app, flash, g, redirect, render_template, request,
-                   send_file, url_for)
+from flask import (Blueprint, Response, current_app, flash, g, redirect, render_template,
+                   request, send_file, url_for)
 
 from .. import repository
 from ..security import is_admin, login_required, owned_document_or_404
 from ..services import documents as service
-from ..services import storage
+from ..services import qr, storage
 from ..services.validation import STATUSES
 
 bp = Blueprint("documents", __name__, url_prefix="/documents")
@@ -74,6 +74,14 @@ def detail(document_id):
     return render_template("documents/detail.html", document=document,
                            results=repository.get_validation_results(document_id),
                            categories=repository.list_categories())
+
+
+@bp.route("/<int:document_id>/qr.png")
+@login_required
+def qr_code(document_id):
+    owned_document_or_404(document_id)
+    url = url_for("documents.detail", document_id=document_id, _external=True)
+    return Response(qr.make_png(url), mimetype="image/png")
 
 
 @bp.route("/<int:document_id>/download")

@@ -39,6 +39,7 @@ and adds the default categories. To reset everything, stop the app and delete th
 - Upload with extension, content-signature and size (5 MB) checks; random stored filenames
 - Rename, re-categorise, download and delete; users see only their own documents
 - Text and file information extraction; optional OCR
+- QR code for each document, linking to its page (login and ownership still required)
 - Rules per category: required keywords and mandatory `Label: value` fields
 - Search by name, ID, category, status and date, with pagination
 - Dashboard with charts, plus CSV report
@@ -96,6 +97,7 @@ python -m pytest
 
 ## Limitations
 
+- QR codes use the address you opened the app with. A code made on `127.0.0.1` will not work from a phone.
 - Intended for local or classroom use. `run.py` starts Flask's development server; for deployment use a
   production WSGI server behind HTTPS and set `HTTPS_ONLY=1`.
 - Scanned PDFs are not OCR-processed (only JPG and PNG images are).

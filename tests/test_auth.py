@@ -94,3 +94,11 @@ def test_csrf_token_required(app):
     with client.session_transaction() as session:
         token = session["csrf_token"]
     assert register(client, csrf_token=token).status_code == 302
+
+
+def test_qr_code_only_for_owner(app, alice, bob):
+    upload(app, alice, "q.pdf", make_pdf(["x"]))
+    response = alice.get("/documents/1/qr.png")
+    assert response.status_code == 200 and response.data.startswith(b"\x89PNG")
+    assert bob.get("/documents/1/qr.png").status_code == 404
+    assert app.test_client().get("/documents/1/qr.png").status_code == 302

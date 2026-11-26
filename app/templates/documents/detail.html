@@ -10,6 +10,9 @@
         <dt class="col-4">{{ label }}</dt><dd class="col-8 text-break">{{ value }}</dd>
         {% endfor %}
       </dl></div>
+    <div class="card card-body mb-3 text-center"><h2 class="h6">QR code</h2>
+      <img class="mx-auto" width="180" src="{{ url_for('documents.qr_code', document_id=document.id) }}" alt="QR code linking to this document">
+      <div class="small text-muted">Scan to open this record. Login is required.</div></div>
     <div class="card card-body"><h2 class="h6">Rename or change category</h2>
       <form method="post" action="{{ url_for('documents.update', document_id=document.id) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
